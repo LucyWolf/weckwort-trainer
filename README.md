@@ -9,9 +9,10 @@ deinem eigenen Server, ohne Cloud und ohne Grafikkarte.
 
 Ein Docker-Container mit zwei Teilen:
 
-- **Weboberfläche**: Aufnehmen im Browser, Training auf Knopfdruck, Aufnahmen vom Lautsprecher anhören und einsortieren
-- **Weckwort-Dienst** für Home Assistant (Wyoming-Protokoll): erkennt das Weckwort mit deinem Training und übernimmt
-  jedes neue Training sofort, ohne Neustart
+- **Weboberfläche**: Personen anlegen, Aufnehmen im Browser, Training auf Knopfdruck, Aufnahmen vom Lautsprecher
+  anhören und einsortieren
+- **Weckwort-Dienst** für Home Assistant (Wyoming-Protokoll): erkennt das Weckwort mit eurem Training, zeigt an, wer
+  gerufen hat, und übernimmt jedes neue Training sofort, ohne Neustart
 
 ## Wie es funktioniert
 
@@ -57,12 +58,13 @@ kann jeder im Netz Aufnahmen anhören und hinzufügen.
 
 1. Im Browser `https://<server-ip>:8750` öffnen. Der Browser warnt beim ersten Mal vor dem Zertifikat: Es ist selbst
    ausgestellt, weil Browser das Mikrofon nur über HTTPS freigeben. Einmal bestätigen.
-2. **Mikrofon freigeben.**
-3. **Weckwort aufnehmen**: mindestens 10, besser 30–50 Mal. Sprich so, wie du wirklich sprichst, nicht deutlicher als
+2. **+ Person** anklicken und deinen Namen eingeben.
+3. **Mikrofon freigeben.**
+4. **Weckwort aufnehmen**: mindestens 10, besser 30–50 Mal. Sprich so, wie du wirklich sprichst, nicht deutlicher als
    sonst. Mal lauter, mal leiser, näher und weiter weg, ruhig in verschiedenen Räumen.
-4. **Etwas anderes aufnehmen**: mindestens 5, besser 20–25 Mal. Normale Sätze, Zahlen, Namen und Wörter, die
+5. **Etwas anderes aufnehmen**: mindestens 5, besser 20–25 Mal. Normale Sätze, Zahlen, Namen und Wörter, die
    ähnlich klingen.
-5. **Jetzt trainieren.** Das dauert meist unter einer Minute. Danach zeigt die Seite, wie viele deiner Aufnahmen
+6. **Jetzt trainieren.** Das dauert meist unter einer Minute. Danach zeigt die Seite, wie viele deiner Aufnahmen
    vorher und nachher erkannt wurden.
 
 Am Handy funktioniert das genauso, solange es im selben Netz ist.
@@ -85,13 +87,27 @@ mit Raumhall, mit eigenem Mikrofon. Deshalb speichert der Dienst mit:
 - **knapp verpasst**: wenn der Wert hochging, aber nicht reichte
 
 Unter **„Vom Lautsprecher gehört"** kannst du jede Aufnahme anhören und mit einem Klick einsortieren
-(**„Das war Hey Jarvis"** oder **„War was anderes"**). Danach neu trainieren. Das ist der wichtigste Schritt: Nach ein
+(**„Hey Jarvis" von …** mit dem Namen der Person, oder **„War was anderes"**). Danach neu trainieren. Das ist der wichtigste Schritt: Nach ein
 paar Runden kennt er deine Aussprache so, wie sie am Lautsprecher ankommt.
 
 Auch Fehlalarme gehören dorthin. Hat er ausgelöst, obwohl niemand ihn gerufen hat, sortiere die Aufnahme als
 „War was anderes" ein.
 
 Es werden höchstens 300 Lautsprecher-Aufnahmen aufgehoben, die ältesten fallen weg.
+
+## Mehrere Personen
+
+Jede Person wird unter **„Wer spricht?"** angelegt und nimmt ihr eigenes Weckwort auf. Beim Training bekommt jede
+Person einen eigenen Verifier. Die Aufnahmen „Etwas anderes" gelten für alle.
+
+Ruft jemand, prüft der Dienst alle Verifier. Er löst aus, wenn einer passt, und merkt sich, wer es war. Das steht
+unter **„Zuletzt gerufen"** und bei den Lautsprecher-Aufnahmen. In Home Assistant bleibt es ein einziges Weckwort.
+
+Die Tabelle nach dem Training zeigt je Person auch, wie oft der Dienst die richtige Person erkannt hat. Klingen zwei
+Personen sehr ähnlich, verwechselt er sie öfter. Gerufen wird er trotzdem.
+
+Aufnahmen aus der Fassung ohne Personen werden beim ersten Start einer Person namens `FIRST_PERSON` zugeordnet
+(Standard „Ich"). Umbenennen geht in der Oberfläche.
 
 ## Echo Dot mit echo-dot-assist
 
@@ -120,6 +136,7 @@ In der `docker-compose.yml` unter `environment`:
 | `NEAR_MISS` | `0.15` | Ab welchem Wert ein Fehlversuch als „knapp verpasst" gespeichert wird |
 | `SAVE_CLIPS` | `1` | `0` speichert keine Lautsprecher-Aufnahmen |
 | `MAX_ECHO_CLIPS` | `300` | So viele Lautsprecher-Aufnahmen werden höchstens aufgehoben |
+| `FIRST_PERSON` | `Ich` | Name der Person, der Aufnahmen aus der Fassung ohne Personen zugeordnet werden |
 | `UI_PASSWORD` | leer | Passwort für die Weboberfläche (Benutzername beliebig) |
 | `HTTPS` | `1` | `0` nur hinter einem eigenen Reverse-Proxy mit HTTPS |
 | `WEB_PORT` / `WYOMING_PORT` | `8750` / `10400` | Ports im Container |
@@ -142,7 +159,7 @@ Ein eigenes Zertifikat kannst du als `data/tls/cert.pem` und `data/tls/key.pem` 
 - Der Selbsttest nach dem Training prüft an denselben Aufnahmen, mit denen trainiert wurde. Er zeigt, dass das
   Training geklappt hat, nicht, wie gut es im Alltag hört. Das zeigt erst der Lautsprecher, und genau dafür gibt es
   das Nachtrainieren.
-- Ein Verifier auf eine Stimme hört andere Menschen schlechter. Sollen mehrere Personen ihn rufen, nehmt alle auf.
+- Wer keine eigenen Aufnahmen hat, wird schlechter erkannt. Sollen mehrere Personen ihn rufen, legt jede an.
 
 ## Lizenz
 

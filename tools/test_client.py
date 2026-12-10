@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Spielt WAVs ueber Wyoming an den Weckwort-Dienst, wie HA es tut."""
+"""Spielt WAVs ueber Wyoming an den Weckwort-Dienst, wie HA es tut.
+
+Im Container:  docker cp tools/test_client.py <name>:/tmp/ && docker exec <name> python /tmp/test_client.py /data"""
 import asyncio, sys, wave, glob
 from wyoming.client import AsyncTcpClient
 from wyoming.audio import AudioChunk, AudioStart, AudioStop
@@ -32,8 +34,12 @@ async def main():
         await c.write_event(Describe().event())
         info = Info.from_event(await c.read_event())
         print("Dienst meldet:", [m.name for p in info.wake for m in p.models])
-    for label in ("positive", "negative"):
-        files = sorted(glob.glob(sys.argv[1] + "/" + label + "/*.wav"))
+    # Datenordner des Containers: personen/<id>/positive und negative
+    groups = {"Weckwort " + p.split("/")[-2]: p + "/*.wav"
+              for p in sorted(glob.glob(sys.argv[1] + "/personen/*/positive"))}
+    groups["anderes"] = sys.argv[1] + "/negative/*.wav"
+    for label, pattern in groups.items():
+        files = sorted(glob.glob(pattern))
         hits = 0
         for f in files:
             hits += await run(f)
