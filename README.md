@@ -58,13 +58,12 @@ kann jeder im Netz Aufnahmen anhören und hinzufügen.
 
 1. Im Browser `https://<server-ip>:8750` öffnen. Der Browser warnt beim ersten Mal vor dem Zertifikat: Es ist selbst
    ausgestellt, weil Browser das Mikrofon nur über HTTPS freigeben. Einmal bestätigen.
-2. **+ Person** anklicken und deinen Namen eingeben.
-3. **Mikrofon freigeben.**
-4. **Weckwort aufnehmen**: mindestens 10, besser 30–50 Mal. Sprich so, wie du wirklich sprichst, nicht deutlicher als
+2. **+ Neue Person** anklicken und deinen Namen eingeben. Deine Person klappt auf.
+3. **Aufnehmen**: Beim ersten Mal fragt der Browser nach dem Mikrofon. Mindestens 10, besser 30–50 Mal. Sprich so, wie du wirklich sprichst, nicht deutlicher als
    sonst. Mal lauter, mal leiser, näher und weiter weg, ruhig in verschiedenen Räumen.
-5. **Etwas anderes aufnehmen**: mindestens 5, besser 20–25 Mal. Normale Sätze, Zahlen, Namen und Wörter, die
+4. **Etwas anderes aufnehmen**: mindestens 5, besser 20–25 Mal. Normale Sätze, Zahlen, Namen und Wörter, die
    ähnlich klingen.
-6. **Jetzt trainieren.** Das dauert meist unter einer Minute. Danach zeigt die Seite, wie viele deiner Aufnahmen
+5. **Jetzt trainieren.** Das dauert meist unter einer Minute. Danach zeigt die Seite, wie viele deiner Aufnahmen
    vorher und nachher erkannt wurden.
 
 Am Handy funktioniert das genauso, solange es im selben Netz ist.
@@ -97,7 +96,8 @@ Es werden höchstens 300 Lautsprecher-Aufnahmen aufgehoben, die ältesten fallen
 
 ## Mehrere Personen
 
-Jede Person wird unter **„Wer spricht?"** angelegt und nimmt ihr eigenes Weckwort auf. Beim Training bekommt jede
+Jede Person wird unter **„Personen"** angelegt, klappt auf und nimmt dort ihr eigenes Weckwort auf. Unter
+**„Aufnahmen ansehen"** kann man sie anhören und einzelne löschen. Beim Training bekommt jede
 Person einen eigenen Verifier. Die Aufnahmen „Etwas anderes" gelten für alle.
 
 Ruft jemand, prüft der Dienst alle Verifier. Er löst aus, wenn einer passt, und merkt sich, wer es war. Das steht

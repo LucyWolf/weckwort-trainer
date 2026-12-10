@@ -34,11 +34,16 @@
   .yes { background:#1d4d33 !important; } .no { background:#4d3a1d !important; } .del { background:#4d1d1d !important; }
   details summary { cursor:pointer; color:var(--dim); }
   table { border-collapse:collapse; margin-top:8px; } td { padding:2px 12px 2px 0; }
-  .chips { display:flex; gap:8px; flex-wrap:wrap; }
-  .chip { background:#243049; border:2px solid transparent; }
-  .chip.sel { border-color:var(--accent); background:#1d2f55; }
-  .chip small { color:var(--dim); margin-left:4px; }
+  details.person { border:1px solid var(--line); border-radius:12px; margin-bottom:10px; background:#131824; }
+  details.person > summary { list-style:none; padding:14px 16px; color:var(--txt); display:flex; align-items:center; gap:10px; }
+  details.person > summary::-webkit-details-marker { display:none; }
+  details.person > summary::before { content:"▸"; color:var(--dim); transition:transform .15s; }
+  details.person[open] > summary::before { transform:rotate(90deg); }
+  details.person > summary b { font-size:17px; }
+  details.person > summary .dim { margin-left:auto; font-size:13.5px; }
+  .pbody { padding:0 16px 16px; }
   .link { background:none; color:var(--dim); padding:4px 6px; text-decoration:underline; font-size:13.5px; }
+  .sublist { margin-top:12px; }
 </style>
 </head>
 <body>
@@ -49,42 +54,22 @@
   <div class="card" id="statusCard"><h2>Stand</h2><div id="statusText" class="dim">Lade …</div></div>
 
   <div class="card">
-    <h2>Wer spricht?</h2>
-    <div class="chips" id="people"></div>
-    <div class="row" style="margin-top:10px">
-      <button id="addPerson">+ Person</button>
-      <span id="personTools" hidden><button class="link" id="renamePerson">umbenennen</button><button class="link" id="deletePerson">löschen</button></span>
-    </div>
-    <div class="status">Jede Person nimmt ihr eigenes Weckwort auf. Der Dienst erkennt dann alle und zeigt, wer gerufen hat.</div>
+    <h2>1. Personen</h2>
+    <p class="dim" style="margin-top:0">Jede Person nimmt ihr eigenes Weckwort auf. Der Dienst erkennt dann alle und zeigt, wer gerufen hat.
+      Person aufklappen zum Aufnehmen.</p>
+    <div id="people"></div>
+    <button id="addPerson" style="width:100%">+ Neue Person</button>
   </div>
 
-  <div id="permBox" class="card" style="text-align:center">
-    <p>Zum Aufnehmen braucht die Seite dein Mikrofon.</p>
-    <button class="main" id="askPerm">Mikrofon freigeben</button>
-    <div class="status" id="permStatus"></div>
-  </div>
-
-  <div id="recBox" hidden>
-    <div class="card">
-      <h2>1. Weckwort aufnehmen</h2>
-      <div class="phrase">„<span class="ph">…</span>“</div>
-      <div class="dim" style="text-align:center;margin:-6px 0 12px">gesprochen von <b id="whoRec">–</b></div>
-      <button class="main" id="recPos">● Aufnehmen</button>
-      <div class="count"><b id="posN">0</b><span class="dim">/ 50 Aufnahmen (mindestens <span class="minpos"></span>)</span></div>
-      <div class="bar"><i id="posBar"></i></div>
-      <div class="status">Klicken, auf „Sprich jetzt!“ warten, <b>einmal</b> „<span class="ph"></span>“ sagen – so, wie du
-        normal sprichst. Mal lauter, mal leiser, näher und weiter weg.</div>
-      <div class="status" id="posStatus"></div>
-    </div>
-    <div class="card">
-      <h2>2. Etwas anderes aufnehmen <span class="dim" style="font-size:13px;font-weight:400">– gilt für alle</span></h2>
-      <div class="phrase dim" style="font-size:19px">Irgendwas sagen – nur nicht das Weckwort</div>
-      <button class="main" id="recNeg">● Aufnehmen</button>
-      <div class="count"><b id="negN">0</b><span class="dim">/ 25 Aufnahmen (mindestens <span class="minneg"></span>)</span></div>
-      <div class="bar"><i id="negBar"></i></div>
-      <div class="status">Sätze, Zahlen, ähnlich klingende Wörter. Daraus lernt er, wann er <b>nicht</b> anspringen soll.</div>
-      <div class="status" id="negStatus"></div>
-    </div>
+  <div class="card">
+    <h2>2. Etwas anderes aufnehmen <span class="dim" style="font-size:13px;font-weight:400">– gilt für alle</span></h2>
+    <div class="phrase dim" style="font-size:19px">Irgendwas sagen – nur nicht das Weckwort</div>
+    <button class="main" id="recNeg">● Aufnehmen</button>
+    <div class="count"><b id="negN">0</b><span class="dim">/ 25 Aufnahmen (mindestens <span class="minneg"></span>)</span></div>
+    <div class="bar"><i id="negBar"></i></div>
+    <div class="status">Sätze, Zahlen, ähnlich klingende Wörter. Daraus lernt er, wann er <b>nicht</b> anspringen soll.</div>
+    <div class="status" id="negStatus"></div>
+    <details class="sublist" data-list="negative"><summary>Aufnahmen ansehen</summary><div class="list"></div></details>
   </div>
 
   <div class="card">
@@ -96,24 +81,15 @@
   <div class="card">
     <h2>4. Vom Lautsprecher gehört</h2>
     <p class="dim" style="margin-top:0">Was der Dienst als Treffer erkannt oder knapp verpasst hat, mit dem echten
-      Mikrofon. Anhören und einsortieren, dann neu trainieren – so lernt er deine Aussprache im Raum.</p>
+      Mikrofon. Anhören und der richtigen Person zuordnen, dann neu trainieren – so lernt er eure Aussprache im Raum.</p>
     <div class="row"><button id="reloadEcho">Aktualisieren</button></div>
     <div id="echoList"></div>
-  </div>
-
-  <div class="card">
-    <details id="ownBox"><summary>Deine Aufnahmen ansehen und aufräumen</summary>
-      <div class="row" style="margin-top:10px">
-        <button data-own="positive">Weckwort (<span class="whoName">–</span>)</button><button data-own="negative">Anderes (alle)</button>
-      </div>
-      <div id="ownList"></div>
-    </details>
   </div>
 </div>
 
 <script>
 const CLIP_MS = 2000, LEAD_MS = 450;
-let stream = null, ctx = null, S = null, me = localStorage.getItem("person") || "";
+let stream = null, ctx = null, S = null, peopleKey = "";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -124,21 +100,11 @@ const when = t => new Date(t*1000).toLocaleString("de-DE");
 
 async function refresh(){
   S = await api("/api/status");
-  if (!person(me)) me = S.persons.length ? S.persons[0].id : "";
-  localStorage.setItem("person", me);
-  const cur = person(me);
   document.querySelectorAll(".ph").forEach(e => e.textContent = S.phrase);
   $("ph1").textContent = "„" + S.phrase + "“";
-  document.querySelectorAll(".minpos").forEach(e => e.textContent = S.min_pos);
   document.querySelectorAll(".minneg").forEach(e => e.textContent = S.min_neg);
-  document.querySelectorAll(".whoName").forEach(e => e.textContent = cur ? cur.name : "–");
-  $("whoRec").textContent = cur ? cur.name : "– erst oben eine Person anlegen –";
-  $("recPos").disabled = !cur;
-  setCount("pos", cur ? cur.count : 0, 50); setCount("neg", S.counts.negative, 25);
-  $("people").innerHTML = S.persons.map(p => '<button class="chip' + (p.id === me ? ' sel' : '') + '" data-person="' + p.id + '">'
-      + esc(p.name) + '<small>' + p.count + (p.trained ? ' ✓' : '') + '</small></button>').join("")
-    || '<span class="dim">Noch niemand – leg zuerst eine Person an.</span>';
-  $("personTools").hidden = !cur;
+  setCount($("negN"), $("negBar"), S.counts.negative, 25);
+  renderPeople();
 
   let t = "";
   const trained = S.persons.filter(p => p.trained);
@@ -151,6 +117,36 @@ async function refresh(){
   t += ' Vom Lautsprecher: ' + S.counts.echo + ' Aufnahmen zum Einsortieren.</div>';
   $("statusText").innerHTML = t;
 }
+
+// Personen nur neu aufbauen, wenn sich die Liste geaendert hat - sonst bleiben
+// aufgeklappte Personen offen und nur die Zahlen werden aktualisiert.
+function renderPeople(){
+  const key = S.persons.map(p => p.id + ":" + p.name).join("|");
+  if (key !== peopleKey){
+    const open = new Set([...document.querySelectorAll("details.person[open]")].map(d => d.dataset.id));
+    peopleKey = key;
+    $("people").innerHTML = S.persons.map(p =>
+      '<details class="person" data-id="' + p.id + '"' + (open.has(p.id) || S.persons.length === 1 ? ' open' : '') + '>'
+      + '<summary><b>' + esc(p.name) + '</b><span class="dim psum"></span></summary><div class="pbody">'
+      + '<div class="phrase">„<span class="ph">' + esc(S.phrase) + '</span>“</div>'
+      + '<button class="main" data-rec="' + p.id + '">● Aufnehmen</button>'
+      + '<div class="count"><b class="pn">0</b><span class="dim">/ 50 Aufnahmen (mindestens ' + S.min_pos + ')</span></div>'
+      + '<div class="bar"><i class="pbar"></i></div>'
+      + '<div class="status">Klicken, auf „Sprich jetzt!“ warten, <b>einmal</b> „' + esc(S.phrase) + '“ sagen – so, wie '
+      + esc(p.name) + ' normal spricht. Mal lauter, mal leiser, näher und weiter weg.</div>'
+      + '<div class="status pstatus"></div>'
+      + '<details class="sublist" data-list="positive" data-person="' + p.id + '"><summary>Aufnahmen ansehen</summary><div class="list"></div></details>'
+      + '<div class="row" style="margin-top:8px"><button class="link" data-rename="' + p.id + '">umbenennen</button>'
+      + '<button class="link" data-delete="' + p.id + '">Person löschen</button></div>'
+      + '</div></details>').join("")
+      || '<p class="dim">Noch niemand – leg zuerst eine Person an.</p>';
+  }
+  for (const p of S.persons){
+    const d = document.querySelector('details.person[data-id="' + p.id + '"]');
+    d.querySelector(".psum").textContent = p.count + (p.count === 1 ? " Aufnahme" : " Aufnahmen") + (p.trained ? " · ✓ trainiert" : "");
+    setCount(d.querySelector(".pn"), d.querySelector(".pbar"), p.count, 50);
+  }
+}
 function resultTable(i){
   const rows = Object.entries(i.persons).map(([id, r]) => {
     const p = person(id), name = p ? esc(p.name) : esc(id);
@@ -162,17 +158,15 @@ function resultTable(i){
     + '<tr><td>Fehlalarme</td><td>' + i.neg_before + ' / ' + i.negative + '</td><td><b>' + i.neg_after + ' / ' + i.negative + '</b></td><td></td></tr></table>'
     + '<div class="dim" style="font-size:13px">Stand ' + when(i.time) + ', getestet an euren eigenen Aufnahmen. Im Alltag zählt, wie oft er euch am Lautsprecher hört.</div>';
 }
-function setCount(k, n, goal){ $(k+"N").textContent = n; $(k+"Bar").style.width = Math.min(100, n/goal*100) + "%"; }
+function setCount(numEl, barEl, n, goal){ numEl.textContent = n; barEl.style.width = Math.min(100, n/goal*100) + "%"; }
 
-$("askPerm").onclick = async () => {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({audio:{channelCount:1, echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    $("permBox").hidden = true; $("recBox").hidden = false;
-  } catch(e){
-    $("permStatus").innerHTML = '<span class="bad">Kein Mikrofon: ' + esc(e.message) + '</span><br>Die Seite muss über <b>https://</b> geöffnet sein.';
-  }
-};
+// Mikrofon erst beim ersten Aufnehmen anfragen
+async function ensureMic(){
+  if (stream) return true;
+  stream = await navigator.mediaDevices.getUserMedia({audio:{channelCount:1, echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  return true;
+}
 
 // Aufnahme als 16-kHz-Mono-WAV direkt im Browser
 function recordWav(ms){
@@ -209,19 +203,23 @@ function toWav(f){
   return new Blob([buf], {type:"audio/wav"});
 }
 
-async function recordClip(label, btn, st){
+async function recordClip(label, pid, btn, st){
+  try { await ensureMic(); }
+  catch(e){ st.innerHTML = '<span class="bad">Kein Mikrofon: ' + esc(e.message) + '</span><br>Die Seite muss über <b>https://</b> geöffnet sein.'; return; }
   btn.disabled = true; btn.classList.add("recording"); st.textContent = "Gleich …";
   if (ctx.state === "suspended") await ctx.resume();
   await new Promise(r => setTimeout(r, LEAD_MS));
   st.innerHTML = '<b>🔴 Sprich jetzt!</b>';
   const wav = await recordWav(CLIP_MS);
   st.textContent = "Speichere …";
-  const j = await api("/api/upload?label=" + label + "&person=" + me, {method:"POST", body:wav});
+  const j = await api("/api/upload?label=" + label + "&person=" + pid, {method:"POST", body:wav});
   st.innerHTML = j.ok ? '<span class="ok">✓ gespeichert</span>' : '<span class="bad">Fehler: ' + esc(j.error || "?") + '</span>';
-  btn.disabled = false; btn.classList.remove("recording"); refresh();
+  btn.disabled = false; btn.classList.remove("recording");
+  await refresh();
+  const open = btn.closest(".card, details.person").querySelector("details.sublist[open]");
+  if (open) loadList(open);
 }
-$("recPos").onclick = () => recordClip("positive", $("recPos"), $("posStatus"));
-$("recNeg").onclick = () => recordClip("negative", $("recNeg"), $("negStatus"));
+$("recNeg").onclick = () => recordClip("negative", "", $("recNeg"), $("negStatus"));
 
 $("train").onclick = async () => {
   $("train").disabled = true; $("trainStatus").textContent = "Trainiere … (dauert meist unter einer Minute)";
@@ -235,63 +233,74 @@ $("train").onclick = async () => {
   refresh();
 };
 
-function clipHtml(label, name, buttons){
+function clipHtml(label, pid, name, buttons){
   const m = name.match(/^([a-z]+)_(\d+)(?:_([0-9.]+))?(?:_([a-z0-9]+))?\.wav$/) || [];
   const at = m[2] ? new Date(+m[2]).toLocaleString("de-DE") : "";
   const who = m[4] && person(m[4]) ? ' – ' + esc(person(m[4]).name) : "";
   const kind = m[1] === "treffer" ? '<span class="ok">erkannt' + who + '</span>' : m[1] === "knapp" ? '<span class="warn">knapp verpasst</span>' : "";
-  const src = "/api/audio?label=" + label + "&person=" + (label === "positive" ? me : "") + "&name=" + encodeURIComponent(name);
+  const src = "/api/audio?label=" + label + "&person=" + pid + "&name=" + encodeURIComponent(name);
   return '<div class="clip"><div class="row"><span>' + kind + (m[3] ? ' (' + m[3] + ')' : '') + '</span><span class="dim">' + at + '</span></div>'
-    + '<audio controls preload="none" src="' + src + '"></audio><div class="row">' + buttons(label, name) + '</div></div>';
+    + '<audio controls preload="none" src="' + src + '"></audio><div class="row">' + buttons(label, pid, name) + '</div></div>';
 }
-const btn = (cls, label, name, to, text, target) => '<button class="' + cls + '" data-l="' + label + '" data-n="' + esc(name) + '" data-to="' + to + '"'
-  + (target ? ' data-t="' + target + '"' : '') + '>' + text + '</button>';
+const btn = (cls, label, pid, name, to, text, target) => '<button class="' + cls + '" data-l="' + label + '" data-p="' + pid + '" data-n="' + esc(name)
+  + '" data-to="' + to + '"' + (target ? ' data-t="' + target + '"' : '') + '>' + text + '</button>';
 
 async function loadEcho(){
   const list = await api("/api/list?label=echo");
-  $("echoList").innerHTML = list.length ? list.slice(0, 60).map(n => clipHtml("echo", n, (l, n) =>
-      S.persons.map(p => btn("yes", l, n, "positive", "„" + esc(S.phrase) + "“ von " + esc(p.name), p.id)).join("")
-      + btn("no", l, n, "negative", "War was anderes") + btn("del", l, n, "delete", "Löschen"))).join("")
+  $("echoList").innerHTML = list.length ? list.slice(0, 60).map(n => clipHtml("echo", "", n, (l, p, n) =>
+      S.persons.map(x => btn("yes", l, p, n, "positive", "„" + esc(S.phrase) + "“ von " + esc(x.name), x.id)).join("")
+      + btn("no", l, p, n, "negative", "War was anderes") + btn("del", l, p, n, "delete", "Löschen"))).join("")
     : '<p class="dim">Noch nichts. Sobald der Lautsprecher etwas hört, erscheint es hier.</p>';
 }
-async function loadOwn(label){
-  const list = await api("/api/list?label=" + label);
-  $("ownList").innerHTML = list.length ? list.map(n => clipHtml(label, n, (l, n) => btn("del", l, n, "delete", "Löschen"))).join("") : '<p class="dim">Keine.</p>';
+async function loadList(d){
+  const label = d.dataset.list, pid = d.dataset.person || "";
+  const list = await api("/api/list?label=" + label + "&person=" + pid);
+  d.querySelector(".list").innerHTML = list.length
+    ? list.map(n => clipHtml(label, pid, n, (l, p, n) => btn("del", l, p, n, "delete", "Löschen"))).join("") : '<p class="dim">Keine.</p>';
 }
-document.addEventListener("click", async e => {
-  const b = e.target.closest("button[data-to]");
-  if (b){
-    b.disabled = true;
-    await api("/api/move?label=" + b.dataset.l + "&person=" + (b.dataset.l === "positive" ? me : "") + "&name=" + encodeURIComponent(b.dataset.n)
-      + "&to=" + b.dataset.to + "&target=" + (b.dataset.t || ""), {method:"POST"});
-    b.closest(".clip").remove(); refresh(); return;
-  }
-  const c = e.target.closest("button[data-person]");
-  if (c){ me = c.dataset.person; $("ownList").innerHTML = ""; refresh(); return; }
-  const o = e.target.closest("button[data-own]");
-  if (o) loadOwn(o.dataset.own);
-});
-$("reloadEcho").onclick = loadEcho;
+document.addEventListener("toggle", e => {
+  if (e.target.matches("details.sublist") && e.target.open) loadList(e.target);
+}, true);
 
 async function personAction(q){
   const j = await api("/api/person?" + q, {method:"POST"});
   if (!j.ok){ alert(j.error || "Fehler"); return null; }
   return j;
 }
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button[data-to]");
+  if (b){
+    b.disabled = true;
+    await api("/api/move?label=" + b.dataset.l + "&person=" + b.dataset.p + "&name=" + encodeURIComponent(b.dataset.n)
+      + "&to=" + b.dataset.to + "&target=" + (b.dataset.t || ""), {method:"POST"});
+    b.closest(".clip").remove(); refresh(); return;
+  }
+  const r = e.target.closest("button[data-rec]");
+  if (r){ const d = r.closest("details.person"); recordClip("positive", r.dataset.rec, r, d.querySelector(".pstatus")); return; }
+  const rn = e.target.closest("button[data-rename]");
+  if (rn){
+    const p = person(rn.dataset.rename), name = p && prompt("Neuer Name:", p.name);
+    if (name && await personAction("action=rename&id=" + p.id + "&name=" + encodeURIComponent(name))) refresh().then(loadEcho);
+    return;
+  }
+  const del = e.target.closest("button[data-delete]");
+  if (del){
+    const p = person(del.dataset.delete);
+    if (!p || !confirm("„" + p.name + "“ mit allen " + p.count + " Aufnahmen und dem Training löschen?")) return;
+    if (await personAction("action=delete&id=" + p.id)) refresh().then(loadEcho);
+  }
+});
+$("reloadEcho").onclick = loadEcho;
+
 $("addPerson").onclick = async () => {
-  const name = prompt("Name der Person:");
+  const name = prompt("Name der neuen Person:");
   if (!name) return;
   const j = await personAction("action=add&name=" + encodeURIComponent(name));
-  if (j){ me = j.id; refresh().then(loadEcho); }
-};
-$("renamePerson").onclick = async () => {
-  const p = person(me); const name = p && prompt("Neuer Name:", p.name);
-  if (name && await personAction("action=rename&id=" + me + "&name=" + encodeURIComponent(name))) refresh().then(loadEcho);
-};
-$("deletePerson").onclick = async () => {
-  const p = person(me);
-  if (!p || !confirm("„" + p.name + "“ mit allen " + p.count + " Aufnahmen und dem Training löschen?")) return;
-  if (await personAction("action=delete&id=" + me)){ me = ""; refresh().then(loadEcho); }
+  if (j){
+    await refresh(); loadEcho();
+    const d = document.querySelector('details.person[data-id="' + j.id + '"]');
+    if (d){ d.open = true; d.scrollIntoView({behavior:"smooth", block:"start"}); }
+  }
 };
 
 refresh().then(loadEcho);
