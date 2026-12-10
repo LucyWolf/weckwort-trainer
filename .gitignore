@@ -1,0 +1,5 @@
+# Aufnahmen und trainierte Modelle sind persönlich und gehören nicht ins Repo
+data/
+*.wav
+*.joblib
+__pycache__/

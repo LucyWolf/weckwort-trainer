@@ -1,0 +1,15 @@
+services:
+  weckwort-trainer:
+    build: .
+    image: weckwort-trainer:local
+    container_name: weckwort-trainer
+    restart: unless-stopped
+    ports:
+      - "8750:8750"     # Weboberfläche (https)
+      - "10400:10400"   # Weckwort-Dienst für Home Assistant (Wyoming)
+    environment:
+      BASE_WAKE_WORD: "hey_jarvis"   # hey_jarvis, alexa, hey_mycroft oder hey_rhasspy
+      THRESHOLD: "0.5"
+      # UI_PASSWORD: "bitte-setzen"  # schützt die Weboberfläche im Netz
+    volumes:
+      - ./data:/data
